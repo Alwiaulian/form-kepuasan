@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form Kepuasan | AURÉLIA CREATIVE</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#f3f6f4; --surface:#ffffff; --ink:#1c2b27; --muted:#5d6f69;
+  --line:#d5dfdb; --brand:#0f766e; --brand-ink:#ffffff; --accent:#e0a526; --danger:#b3261e;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#10201c; --surface:#172b26; --ink:#e8f1ee; --muted:#9bb2ab; --line:#2b443d; --brand:#34b3a6; --brand-ink:#08201c; --accent:#f0bf4c; --danger:#ff8a80; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.7rem;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tab{flex:1;padding:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;cursor:pointer;font:inherit}
+.tab[aria-selected="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px}
+.hidden{display:none}
+label.q,.q-title{display:block;font-weight:600;margin:18px 0 6px}
+input[type=text],input[type=email],input[type=password],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stars{display:flex;gap:6px}
+.stars input{position:absolute;opacity:0;pointer-events:none}
+.stars label{font-size:2rem;line-height:1;color:var(--line);cursor:pointer;padding:2px}
+.stars label.on{color:var(--accent)}
+.stars input:focus-visible+label{outline:3px solid var(--accent);border-radius:6px}
+.hint{font-size:.85rem;color:var(--muted);min-height:1.2em}
+.err{color:var(--danger);font-size:.9rem;margin-top:4px}
+.btn{padding:11px 20px;border:0;border-radius:8px;background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.toast{margin-top:16px;padding:12px;border-radius:8px;background:var(--bg);border:1px solid var(--brand)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:1.6rem}
+.stat span{color:var(--muted);font-size:.85rem}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.9rem}
+.bar i{display:block;height:10px;background:var(--brand);border-radius:5px}
+.bar .track{flex:1;background:var(--bg);border-radius:5px}
+.scroll{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;white-space:nowrap}
+td.wrap-text{white-space:normal;min-width:180px}
+.empty{color:var(--muted);padding:20px 0}
+.brand{margin:4px 0 22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.wordmark{font:600 1.5rem/1.1 Georgia,"Times New Roman",serif;letter-spacing:.14em}
+.tagline{font:italic 1rem/1.4 Georgia,"Times New Roman",serif;color:var(--muted);margin-top:6px}
+.foot{margin:26px 0 0;text-align:center;font:italic .92rem/1.5 Georgia,"Times New Roman",serif;color:var(--muted)}
+.admin{margin-top:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;opacity:.8}
+.admin .btn{padding:6px 12px;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <div class="wordmark">AURÉLIA CREATIVE</div>
+    <div class="tagline">Every Moment Has a Story.</div>
+  </header>
+  <h1>Form Kepuasan Pelanggan</h1>
+  <p class="sub">Ceritakan pengalaman Anda bersama kami. Mengisi hanya butuh sekitar satu menit.</p>
+
+  <div class="tabs hidden" id="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-form" aria-selected="true">Isi form</button>
+    <button class="tab" role="tab" id="t-report" aria-selected="false">Laporan</button>
+    <button class="tab" id="t-out">Keluar admin</button>
+  </div>
+
+  <!-- FORM -->
+  <section class="panel" id="p-form">
+    <label class="q" for="nama">Nama</label>
+    <input type="text" id="nama" autocomplete="name">
+    <div class="err" id="e-nama"></div>
+
+    <label class="q" for="email">Email (opsional)</label>
+    <input type="email" id="email" autocomplete="email">
+
+    <label class="q" for="layanan">Layanan yang digunakan</label>
+    <select id="layanan">
+      <option value="">Pilih layanan</option>
+      <option>Pembelian produk</option>
+      <option>Dokumentasi video</option>
+      <option>Aplikasi / website</option>
+      <option>Lainnya</option>
+    </select>
+    <div class="err" id="e-layanan"></div>
+
+    <div class="q-title" id="lbl-kualitas">Kualitas layanan</div>
+    <div class="stars" data-name="kualitas" role="radiogroup" aria-labelledby="lbl-kualitas"></div>
+    <div class="hint" data-hint="kualitas"></div>
+    <div class="err" id="e-kualitas"></div>
+
+    <div class="q-title" id="lbl-kecepatan">Kecepatan respon</div>
+    <div class="stars" data-name="kecepatan" role="radiogroup" aria-labelledby="lbl-kecepatan"></div>
+    <div class="hint" data-hint="kecepatan"></div>
+    <div class="err" id="e-kecepatan"></div>
+
+    <div class="q-title" id="lbl-keramahan">Keramahan petugas</div>
+    <div class="stars" data-name="keramahan" role="radiogroup" aria-labelledby="lbl-keramahan"></div>
+    <div class="hint" data-hint="keramahan"></div>
+    <div class="err" id="e-keramahan"></div>
+
+    <div class="q-title" id="lbl-rekom">Seberapa mungkin Anda merekomendasikan kami? (0–10)</div>
+    <select id="rekom" aria-labelledby="lbl-rekom"><option value="">Pilih nilai</option></select>
+    <div class="err" id="e-rekom"></div>
+
+    <label class="q" for="saran">Saran atau komentar</label>
+    <textarea id="saran" placeholder="Ceritakan pengalaman Anda"></textarea>
+
+    <div class="row"><button class="btn" id="kirim">Kirim jawaban</button></div>
+    <div class="err" id="e-kirim"></div>
+    <div class="toast hidden" id="toast" role="status">Terima kasih, jawaban Anda sudah terkirim. Every moment has a story, dan cerita Anda berarti bagi kami.</div>
+  </section>
+
+  <!-- LAPORAN (admin) -->
+  <section class="panel hidden" id="p-report">
+    <div class="stats" id="stats"></div>
+    <div id="dist"></div>
+    <div class="row">
+      <button class="btn" id="xlsx">Unduh laporan (.xlsx)</button>
+      <button class="btn alt" id="muat">Muat ulang data</button>
+    </div>
+    <div class="scroll" id="tabel"></div>
+  </section>
+
+  <p class="foot">AURÉLIA CREATIVE &mdash; Capturing meaningful moments through beautiful visuals.</p>
+
+  <div class="admin" id="admin">
+    <button class="btn alt" id="adm">Admin</button>
+    <span class="hidden" id="pinbox">
+      <input type="password" id="pin" placeholder="PIN admin" autocomplete="off" style="width:150px">
+      <button class="btn" id="pinok">Masuk</button>
+    </span>
+    <span class="err" id="e-pin"></span>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* ====== PENGATURAN: tempel URL Web App dari Google Apps Script ====== */
+  var API_URL = "https://script.google.com/macros/s/AKfycbzQJLsd4Fs2YuisI-hpgknQRKO-bTo-u2hp1bDYHG0S2rk_v7MGWS7GD2yn3KcOfP4JRw/exec";
+  /* ==================================================================== */
+
+  var LABEL = ["", "Sangat buruk", "Buruk", "Cukup", "Baik", "Sangat baik"];
+  var FIELDS = ["kualitas","kecepatan","keramahan"];
+  var $ = function(id){ return document.getElementById(id); };
+  var nilai = {kualitas:0, kecepatan:0, keramahan:0};
+  var dataAdmin = [];
+  var pinAdmin = "";
+
+  function apiSiap(){ return API_URL && API_URL.indexOf("http") === 0; }
+
+  /* ---------- bintang ---------- */
+  document.querySelectorAll(".stars").forEach(function(box){
+    var nama = box.dataset.name;
+    for(var i=1;i<=5;i++){
+      var id = nama+"-"+i;
+      var inp = document.createElement("input");
+      inp.type="radio"; inp.name=nama; inp.id=id; inp.value=i;
+      var lab = document.createElement("label");
+      lab.htmlFor=id; lab.textContent="\u2605"; lab.title=i+" - "+LABEL[i];
+      lab.setAttribute("aria-label", i+" bintang, "+LABEL[i]);
+      box.appendChild(inp); box.appendChild(lab);
+      inp.addEventListener("change", (function(n,v){ return function(){ nilai[n]=v; gambar(n); }; })(nama,i));
+    }
+  });
+  function gambar(n){
+    var labs = document.querySelector('.stars[data-name="'+n+'"]').querySelectorAll("label");
+    labs.forEach(function(l,idx){ l.classList.toggle("on", idx < nilai[n]); });
+    document.querySelector('[data-hint="'+n+'"]').textContent = nilai[n] ? LABEL[nilai[n]] : "";
+  }
+  var sel = $("rekom");
+  for(var r=0;r<=10;r++){ var o=document.createElement("option"); o.value=r; o.textContent=r; sel.appendChild(o); }
+
+  /* ---------- tab ---------- */
+  function tampil(nama){
+    var form = nama==="form";
+    $("p-form").classList.toggle("hidden", !form);
+    $("p-report").classList.toggle("hidden", form);
+    $("t-form").setAttribute("aria-selected", form);
+    $("t-report").setAttribute("aria-selected", !form);
+    if(!form) laporan();
+  }
+  $("t-form").onclick = function(){ tampil("form"); };
+  $("t-report").onclick = function(){ tampil("report"); };
+
+  /* ---------- kirim jawaban ---------- */
+  function setErr(id,msg){ $(id).textContent = msg || ""; return !!msg; }
+  $("kirim").onclick = function(){
+    var bad = false;
+    bad = setErr("e-nama", $("nama").value.trim() ? "" : "Nama wajib diisi.") || bad;
+    bad = setErr("e-layanan", $("layanan").value ? "" : "Pilih salah satu layanan.") || bad;
+    FIELDS.forEach(function(f){ bad = setErr("e-"+f, nilai[f] ? "" : "Beri penilaian 1 sampai 5 bintang.") || bad; });
+    bad = setErr("e-rekom", $("rekom").value!=="" ? "" : "Pilih nilai 0 sampai 10.") || bad;
+    if(bad) return;
+    if(!apiSiap()){ setErr("e-kirim","Form belum terhubung. Isi API_URL di file HTML."); return; }
+    setErr("e-kirim","");
+
+    var payload = {
+      nama: $("nama").value.trim(), email: $("email").value.trim(), layanan: $("layanan").value,
+      kualitas: nilai.kualitas, kecepatan: nilai.kecepatan, keramahan: nilai.keramahan,
+      rekom: Number($("rekom").value), saran: $("saran").value.trim()
+    };
+    var btn = $("kirim"); btn.disabled = true; btn.textContent = "Mengirim...";
+
+    fetch(API_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {"Content-Type":"text/plain;charset=utf-8"},
+      body: JSON.stringify(payload)
+    }).then(function(){
+      $("nama").value=$("email").value=$("saran").value="";
+      $("layanan").value=""; $("rekom").value="";
+      FIELDS.forEach(function(f){
+        nilai[f]=0; gambar(f);
+        document.querySelectorAll('input[name="'+f+'"]').forEach(function(i){ i.checked=false; });
+      });
+      var t=$("toast"); t.classList.remove("hidden");
+      setTimeout(function(){ t.classList.add("hidden"); }, 5000);
+    }).catch(function(){
+      setErr("e-kirim","Jawaban gagal terkirim. Periksa koneksi internet lalu coba lagi.");
+    }).then(function(){
+      btn.disabled = false; btn.textContent = "Kirim jawaban";
+    });
+  };
+
+  /* ---------- ambil data (admin) ---------- */
+  function ambilData(){
+    return fetch(API_URL + "?action=report&pin=" + encodeURIComponent(pinAdmin))
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!j.ok) throw new Error("PIN salah");
+        dataAdmin = j.rows || [];
+      });
+  }
+
+  /* ---------- login admin ---------- */
+  $("adm").onclick = function(){ $("pinbox").classList.toggle("hidden"); $("pin").focus(); };
+  function masukAdmin(){
+    if(!apiSiap()){ $("e-pin").textContent = "API_URL belum diisi."; return; }
+    pinAdmin = $("pin").value;
+    $("e-pin").textContent = "Memeriksa...";
+    ambilData().then(function(){
+      $("pin").value=""; $("e-pin").textContent="";
+      $("pinbox").classList.add("hidden");
+      $("admin").classList.add("hidden");
+      $("tabs").classList.remove("hidden");
+      tampil("report");
+    }).catch(function(e){
+      pinAdmin = "";
+      $("e-pin").textContent = e.message === "PIN salah" ? "PIN salah." : "Gagal terhubung ke server.";
+    });
+  }
+  $("pinok").onclick = masukAdmin;
+  $("pin").addEventListener("keydown", function(e){ if(e.key==="Enter") masukAdmin(); });
+  $("t-out").onclick = function(){
+    pinAdmin = ""; dataAdmin = [];
+    $("tabs").classList.add("hidden");
+    $("admin").classList.remove("hidden");
+    tampil("form");
+  };
+  $("muat").onclick = function(){
+    $("muat").disabled = true;
+    ambilData().then(laporan).catch(function(){ alert("Gagal memuat data."); })
+      .then(function(){ $("muat").disabled = false; });
+  };
+
+  /* ---------- laporan ---------- */
+  function rata(arr, k){ return arr.length ? arr.reduce(function(a,b){ return a+b[k]; },0)/arr.length : 0; }
+  function nps(data){
+    if(!data.length) return 0;
+    var p=data.filter(function(d){return d.rekom>=9;}).length;
+    var d=data.filter(function(d){return d.rekom<=6;}).length;
+    return Math.round((p-d)/data.length*100);
+  }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function fmt(iso){ var d=new Date(iso); return isNaN(d) ? String(iso) : d.toLocaleString("id-ID"); }
+
+  function laporan(){
+    var data = dataAdmin;
+    if(!data.length){
+      $("stats").innerHTML=""; $("dist").innerHTML="";
+      $("tabel").innerHTML='<div class="empty">Belum ada jawaban masuk.</div>';
+      return;
+    }
+    var avgAll = (rata(data,"kualitas")+rata(data,"kecepatan")+rata(data,"keramahan"))/3;
+    $("stats").innerHTML =
+      '<div class="stat"><b>'+data.length+'</b><span>Total responden</span></div>'+
+      '<div class="stat"><b>'+avgAll.toFixed(2)+' / 5</b><span>Rata-rata kepuasan</span></div>'+
+      '<div class="stat"><b>'+nps(data)+'</b><span>Skor NPS</span></div>';
+    var html = "";
+    FIELDS.forEach(function(f){
+      var a = rata(data,f);
+      html += '<div class="bar"><span style="width:90px;text-transform:capitalize">'+f+'</span>'+
+              '<span class="track"><i style="width:'+(a/5*100)+'%"></i></span><b>'+a.toFixed(2)+'</b></div>';
+    });
+    $("dist").innerHTML = html;
+    var rows = data.slice().reverse().map(function(d){
+      return "<tr><td>"+esc(fmt(d.waktu))+"</td><td>"+esc(d.nama)+"</td><td>"+esc(d.layanan)+"</td><td>"+d.kualitas+"</td><td>"+d.kecepatan+"</td><td>"+d.keramahan+"</td><td>"+d.rekom+'</td><td class="wrap-text">'+esc(d.saran)+"</td></tr>";
+    }).join("");
+    $("tabel").innerHTML = "<table><thead><tr><th>Waktu</th><th>Nama</th><th>Layanan</th><th>Kualitas</th><th>Kecepatan</th><th>Keramahan</th><th>Rekomendasi</th><th>Saran</th></tr></thead><tbody>"+rows+"</tbody></table>";
+  }
+
+  /* ---------- ekspor xlsx ---------- */
+  $("xlsx").onclick = function(){
+    var data = dataAdmin;
+    if(!data.length){ alert("Belum ada data untuk diekspor."); return; }
+    if(typeof XLSX === "undefined"){ alert("Library SheetJS gagal dimuat. Periksa koneksi internet."); return; }
+
+    var detail = [["No","Waktu","Nama","Email","Layanan","Kualitas","Kecepatan","Keramahan","Rekomendasi (0-10)","Saran"]];
+    data.forEach(function(d,i){
+      detail.push([i+1, fmt(d.waktu), d.nama, d.email, d.layanan, d.kualitas, d.kecepatan, d.keramahan, d.rekom, d.saran]);
+    });
+    var ws1 = XLSX.utils.aoa_to_sheet(detail);
+    ws1["!cols"] = [{wch:5},{wch:20},{wch:22},{wch:24},{wch:20},{wch:10},{wch:10},{wch:10},{wch:18},{wch:50}];
+
+    var ringkas = [
+      ["AURÉLIA CREATIVE - Ringkasan Kepuasan Pelanggan"], [],
+      ["Total responden", data.length],
+      ["Rata-rata kualitas", Number(rata(data,"kualitas").toFixed(2))],
+      ["Rata-rata kecepatan", Number(rata(data,"kecepatan").toFixed(2))],
+      ["Rata-rata keramahan", Number(rata(data,"keramahan").toFixed(2))],
+      ["Rata-rata rekomendasi (0-10)", Number(rata(data,"rekom").toFixed(2))],
+      ["Skor NPS", nps(data)], [],
+      ["Rata-rata per layanan","Jumlah","Kualitas","Kecepatan","Keramahan"]
+    ];
+    var grup = {};
+    data.forEach(function(d){ (grup[d.layanan]=grup[d.layanan]||[]).push(d); });
+    Object.keys(grup).forEach(function(k){
+      var g=grup[k];
+      ringkas.push([k, g.length, Number(rata(g,"kualitas").toFixed(2)), Number(rata(g,"kecepatan").toFixed(2)), Number(rata(g,"keramahan").toFixed(2))]);
+    });
+    var ws2 = XLSX.utils.aoa_to_sheet(ringkas);
+    ws2["!cols"] = [{wch:32},{wch:10},{wch:10},{wch:10},{wch:10}];
+
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws2, "Ringkasan");
+    XLSX.utils.book_append_sheet(wb, ws1, "Data");
+    XLSX.writeFile(wb, "laporan-kepuasan-aurelia-creative-"+new Date().toISOString().slice(0,10)+".xlsx");
+  };
+})();
+</script>
+</body>
+</html>
